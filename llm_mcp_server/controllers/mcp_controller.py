@@ -132,8 +132,14 @@ class MCPController(http.Controller):
             MCP_PROTOCOL_VERSION_HEADER
         ) or params.get("protocolVersion")
 
-        # Use default if no version requested
-        negotiated_version = requested_version or config.get_default_protocol_version()
+        # Echo the requested version when supported; otherwise answer with our
+        # latest one and let the client decide (MCP version negotiation).
+        if requested_version and config.is_protocol_version_supported(
+            requested_version
+        ):
+            negotiated_version = requested_version
+        else:
+            negotiated_version = config.get_default_protocol_version()
 
         # Get server response using the negotiated version
         result = config.handle_initialize_request(

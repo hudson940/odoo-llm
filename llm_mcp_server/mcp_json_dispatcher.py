@@ -92,7 +92,10 @@ class MCPJsonRPCDispatcher(JsonRPCDispatcher):
             # 2. MCP validations BEFORE endpoint execution
             if method:
                 self._validate_session_requirements(method, session_id)
-            self._validate_protocol_version()
+            # The version is negotiated in the initialize body, so the header
+            # is only enforced on the requests that follow it.
+            if method != "initialize":
+                self._validate_protocol_version()
 
         except (ValueError, AttributeError):
             # Let parent handle JSON parsing errors properly
